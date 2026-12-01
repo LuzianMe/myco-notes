@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--budget", type=int, default=None, help="character budget (default 6000)")
     ap.add_argument("--today", default=None, help="YYYY-MM-DD, for repeatable output")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(a.root) or os.path.abspath(a.root)
     conf = _myco.load_conf(root)
     lay = _myco.layout(root, conf)

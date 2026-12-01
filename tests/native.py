@@ -1181,6 +1181,18 @@ def main():
         check("the markdown option says what it gives and how to install it, and never suggests --break-system-packages as the way",
               "plain text" in setup_options.by_id("markdown")["ask"] and "pip install --user markdown" in setup_options.by_id("markdown")["ask"]
               and "never --break-system-packages" in setup_options.by_id("markdown")["enable"])
+        elsewhere = os.path.join(tmp, "elsewhere")   # a folder that is no notes repository: the tools are called by their full path (0.47.2)
+        os.makedirs(elsewhere, exist_ok=True)
+        bad = []
+        for name, args in (("setup-options", []), ("doctor", []), ("resume", []), ("index", []), ("search", ["greenhouse"]), ("asof", ["2020-01-01"]),
+                           ("notes-lint.py", []), ("build-notes-map.py", ["--out", os.path.join(tmp, "elsewhere-map")])):
+            cmd = [sys.executable, os.path.join(sp, *T.split("/"), name)] if name.endswith(".py") else L(sp, name, T)   # the lint and the map builder have no launcher
+            rc, out = run(cmd + args, elsewhere)
+            if "not a Myco Notes repository" in out or "not inside a git" in out or rc not in (0, 1):
+                bad.append((name, rc, out[:120]))
+        check("tools called by their full path from a folder outside the notes repository find their own repository", not bad, str(bad))
+        rc, out = run(L(sp, "setup-options", T) + ["--root", elsewhere], elsewhere)
+        check("an explicit --root that is no notes repository is still refused, with a hint", rc == 2 and "pass --root" in out, out)
         tpl_conf = read(os.path.join(SKILL, "template", ".myco-notes.conf"))
         missing_keys = sorted(setup_options.conf_template_keys(tpl_conf) - setup_options.covered_keys() - {"MYCO_DIR", "NOTES_DIR"})
         check("every setting of the conf template is on the option list or in a group named there (a new setting cannot be forgotten)", not missing_keys, str(missing_keys))

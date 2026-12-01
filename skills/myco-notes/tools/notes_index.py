@@ -238,6 +238,7 @@ def main():
     ap.add_argument("--review-scope", action="store_true", help="what the next review should read (method 21.5)")
     ap.add_argument("--full", action="store_true", help="with --review-scope: a full review")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(a.root) or os.path.abspath(a.root)
     conf = _myco.load_conf(root)
     lay = _myco.layout(root, conf)

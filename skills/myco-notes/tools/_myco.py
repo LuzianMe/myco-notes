@@ -4,7 +4,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "0.47.1"   # the kit version these tools come from; moves with plugin.json and SKILL.md (tests check it)
+VERSION = "0.47.2"   # the kit version these tools come from; moves with plugin.json and SKILL.md (tests check it)
 FORMAT_VERSION = "1.2"   # the version of docs/FORMAT.md that new repositories follow; bootstrap writes it, relocate adds it when missing
 AGENT_SKILL_DIRS = (".claude/skills", ".agents/skills")   # a copy of the skill kept in a notes repository for agents (a cloud session loads it from there): not notes, so the lint and the map leave it out
 SKIP_DIRS = {".git", "site", "notes-map", "node_modules", "__pycache__", ".obsidian", ".trash"}   # folders of git and of other tools, by name: not notes, and nothing in them resolves a reference
@@ -30,6 +30,21 @@ def toplevel(start):
     """Root of the git repository that contains `start`, or None."""
     r = git("-C", start, "rev-parse", "--show-toplevel")
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def default_root(arg, here):
+    """The folder a tool should treat as the notes repository. An explicit --root (anything but '.') is taken as given. With the default,
+    the current folder wins when it is inside a Myco Notes repository; otherwise the repository this tool itself sits in (so a full
+    path such as <notes>/myco-notes/tools/doctor works from any folder, for example the project folder next to the notes)."""
+    if arg not in (None, "", "."):
+        return arg
+    cur = toplevel(os.getcwd())
+    if cur and os.path.isfile(os.path.join(cur, ".myco-notes.conf")):
+        return "."
+    own = toplevel(here)
+    if own and os.path.isfile(os.path.join(own, ".myco-notes.conf")):
+        return own
+    return "."
 
 
 def _real(p):

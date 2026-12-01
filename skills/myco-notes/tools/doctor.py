@@ -82,9 +82,10 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--home", default=None, help="the home folder to look for installed copies of the skill in (default: yours)")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(os.path.abspath(a.root))
     if not root or not os.path.isfile(os.path.join(root, ".myco-notes.conf")):
-        print(f"doctor: {os.path.abspath(a.root)} is not a Myco Notes repository (no .myco-notes.conf at a git repository root)")
+        print(f"doctor: {os.path.abspath(a.root)} is not a Myco Notes repository (no .myco-notes.conf at a git repository root); run it from inside the notes repository, call it by its full path, or pass --root DIR")
         return 2
     conf = _myco.load_conf(root)
     lay = _myco.layout(root, conf)

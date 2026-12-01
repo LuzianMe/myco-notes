@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--labels", default=None, help="with --public: the approved labels, a JSON object {\"note-name\": \"Label shown\"}")
     ap.add_argument("--title", default=None, help="with --public: a title for the page (default: none)")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     if (a.labels is not None or a.title is not None) and not a.public:
         ap.error("--labels and --title go with --public")
     if a.public and not a.out:

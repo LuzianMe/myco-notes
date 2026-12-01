@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--quiet", action="store_true", help="hide info lines")
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = repo_root(a.root)
     conf = _myco.load_conf(root)
     lay = _myco.layout(root, conf)
