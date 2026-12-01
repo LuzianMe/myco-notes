@@ -2,8 +2,9 @@
 """setup-options: the one list of the options a notes repository has, with what is on, what the owner declined and what was never asked.
 
   tools/setup-options [--root DIR]                 every option with its status
-  tools/setup-options --ask [--since VERSION]      only the options still to ask the owner about (not asked, or "later"), as numbered
-                                                   questions, recommendation first; --since limits it to options newer than a kit version
+  tools/setup-options --ask [--since VERSION]      only the options still to ask the owner about (not asked, or "later"): a ready-to-show numbered
+                                                   list (one short question per line, recommendation under it) between two marker lines;
+                                                   --since limits it to options newer than a kit version; --details prints how each is done (for the agent)
   tools/setup-options --apply ID [--value TEXT]    turn an option on (map-wiki, solo, trailer, mirror) and record it
   tools/setup-options --record ID STATUS [--note TEXT]   write the owner's answer: on, declined or later
 
@@ -29,39 +30,39 @@ STATUSES = ("on", "declined", "later")
 # Options: id, since (kit version that has it), title, the question (one line, plain words), the recommended answer, how to turn it on,
 # the conf keys it owns, and whether it is experimental. detect(root, conf, map_cfg) -> True/False/None (None: only the owner's answer counts).
 OPTIONS = [
-    dict(id="markdown", since="0.47.0", title="The 'markdown' Python package (fully formatted map pages)",
+    dict(id="markdown", short="Install the Python package `markdown` for fully formatted map pages? (needs the network, installs for your user only; without it pages show plain text)", since="0.47.0", title="The 'markdown' Python package (fully formatted map pages)",
          ask="The Python package 'markdown' is not installed. The map and the wiki still work, but each note is shown as plain text (its links still work); with the package the pages are fully formatted (headings, tables, lists). Install it for your user (python3 -m pip install --user markdown; it needs the network and changes nothing in the notes)?",
          recommend="yes", enable="the agent runs python3 -m pip install --user markdown only on the owner's yes (never --break-system-packages: if pip refuses, use a virtual environment or pipx and say so); then --record markdown on",
          keys=[], experimental=False),
-    dict(id="map-wiki", since="0.43.0", title="Notes map as a wiki",
+    dict(id="map-wiki", short="Show the notes map as a wiki (tree of groups, search, backlinks) instead of the plain map?", since="0.43.0", title="Notes map as a wiki",
          ask="Show the notes map as a wiki (tree of groups, search across the text, what links here, recent changes) instead of the plain map? The network view (graph.html) comes with both.",
          recommend="yes", enable="setup-options --apply map-wiki", keys=[], experimental=False),
-    dict(id="map-colours", since="0.43.0", title="Own colours for the wiki",
+    dict(id="map-colours", short="Use your own colours and font for the wiki?", since="0.43.0", title="Own colours for the wiki",
          ask="Give the wiki your own colours, font and corner radius? (The reader can still pick one of nine built-in themes in the browser.)",
          recommend="later", enable="add \"theme\" to .myco-notes-map.json (docs/REFERENCE.md section 7)", keys=[], experimental=False),
-    dict(id="map-build", since="0.1.0", title="Build the map now and open it",
+    dict(id="map-build", short="Build the map now and show where to open it?", since="0.1.0", title="Build the map now and open it",
          ask="Build the map now and show where to open it (map/index.html and map/graph.html)?",
          recommend="yes", enable="python3 <tools>/build-notes-map.py", keys=[], experimental=False),
-    dict(id="solo", since="0.30.0", title="Solo repository (the agent merges its own pull requests)",
+    dict(id="solo", short="Let an agent merge its own pull requests once the checks pass? (only if you use pull requests)", since="0.30.0", title="Solo repository (the agent merges its own pull requests)",
          ask="Is this a solo repository, so an agent that works through a pull request may merge it itself once the check passes? (Only if you use pull requests at all.)",
          recommend="no (keep a human merge)", enable="setup-options --apply solo", keys=["SOLO"], experimental=False),
-    dict(id="team", since="0.17.0", title="Sharing the notes with a team",
+    dict(id="team", short="Share the notes with a team? (experimental: never tried with a real team)", since="0.17.0", title="Sharing the notes with a team",
          ask="Will others work in these notes? Then the notes go into a private repository on GitHub or similar, with a check on every pull request. EXPERIMENTAL: this has not been tried with a real team yet.",
          recommend="not now (solo first)", enable="docs/TEAM.md; teammates run <tools>/setup-clone after cloning", keys=[], experimental=True),
-    dict(id="trailer", since="0.20.0", title="Mark commits made by the agent",
+    dict(id="trailer", short="Add a Co-Authored-By line to commits the agent makes?", since="0.20.0", title="Mark commits made by the agent",
          ask="Add a 'Co-Authored-By' line to commits the agent makes, so history shows which were made with an agent?",
          recommend="yes", enable="setup-options --apply trailer --value \"Co-Authored-By: Name <address>\"", keys=["AGENT_TRAILER"], experimental=False),
-    dict(id="mirror", since="0.9.0", title="A second copy of the notes",
+    dict(id="mirror", short="Keep a second copy of the notes on another machine, a disk or a private git repository?", since="0.9.0", title="A second copy of the notes",
          ask="Keep a second copy of the notes on another machine, a disk or a private git repository, in case this computer fails?",
          recommend="yes, when you have a place for it", enable="setup-options --apply mirror --value TARGET, then <tools>/mirror-push",
          keys=["MIRROR_TARGET", "MIRROR_SCOPE", "MIRROR_STRICT", "MIRROR_VERIFY", "POST_PUSH_CMDS"], experimental=False),
-    dict(id="restore-drill", since="0.9.0", title="Prove the second copy restores",
+    dict(id="restore-drill", short="Run a restore drill once to prove the second copy restores? (needs the second copy first)", since="0.9.0", title="Prove the second copy restores",
          ask="Run a restore drill once (ten minutes) to prove the copy can be restored?",
          recommend="yes, after the second copy exists", enable="<tools>/restore-drill <restored dir>", keys=[], experimental=False),
-    dict(id="seed-docs", since="0.20.0", title="Fill the first notes from what the project already has",
+    dict(id="seed-docs", short="Fill the first notes from your README, docs or earlier chat summaries?", since="0.20.0", title="Fill the first notes from what the project already has",
          ask="Fill the first notes from the project's README, docs or earlier chat summaries you point me to? (Facts are marked 'not verified' until checked.)",
          recommend="yes if such documents exist", enable="read them, write state.md and the area notes, one commit", keys=[], experimental=False),
-    dict(id="project-pointer", since="0.20.0", title="A pointer in the project's own AGENTS.md",
+    dict(id="project-pointer", short="Add one line to the project's own AGENTS.md so sessions started there find the notes?", since="0.20.0", title="A pointer in the project's own AGENTS.md",
          ask="Add one line to the project's own AGENTS.md (or CLAUDE.md) so a session started in the project knows the notes exist and updates them?",
          recommend="yes", enable="one line in the project's AGENTS.md", keys=[], experimental=False),
 ]
@@ -223,6 +224,7 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--ask", action="store_true")
     ap.add_argument("--since", default="")
+    ap.add_argument("--details", action="store_true")
     ap.add_argument("--apply", metavar="ID")
     ap.add_argument("--value", default="")
     ap.add_argument("--record", nargs=2, metavar=("ID", "STATUS"))
@@ -257,10 +259,20 @@ def main():
         if not todo:
             print("setup-options: nothing left to ask" + (f" about options newer than {a.since}" if a.since else ""))
             return 0
-        print("Ask the owner, in one message, recommendation first; 'defaults' accepts every recommendation. Record each answer with --record (or --apply).")
+        if a.details:
+            print("Details per option (for the agent; do not show this to the owner):")
+            for i, (o, s) in enumerate(todo, 1):
+                print(f"{i}. [{o['id']}] {o['ask']}  (recommended: {o['recommend']}; how: {o['enable']})" + (" EXPERIMENTAL" if o["experimental"] else ""))
+            return 0
+        print("FOR THE AGENT: show the owner ONLY the block between the lines, as it is: a numbered list, one question per line, a blank line between questions,")
+        print("never joined into a paragraph. Then STOP and wait for the answer: fill no notes and apply nothing before it. Map each number to the id below,")
+        print("apply or record per answer (--apply ID, --record ID on|declined|later), ask for a value (trailer, mirror) only after a yes. --details shows how each is done.")
+        print("Numbers -> ids: " + ", ".join(f"{i}={o['id']}" for i, (o, _s) in enumerate(todo, 1)))
+        print("----- show the owner exactly this -----")
         for i, (o, s) in enumerate(todo, 1):
-            print(f"{i}. [{o['id']}] {o['ask']}  (recommended: {o['recommend']}; how: {o['enable']})" + (" EXPERIMENTAL" if o["experimental"] else "")
-                  + (" [asked before: later]" if s == "later" else ""))
+            print(f"{i}. {o['short']}\n   Recommended: {o['recommend']}" + (" (asked before: later)" if s == "later" else "") + "\n")
+        print('Reply like "1 yes, 2 later, 3 no", or "defaults" to take every recommendation.')
+        print("----- end -----")
         return 0
     print(f"setup-options: {root}")
     for o, s in st:
