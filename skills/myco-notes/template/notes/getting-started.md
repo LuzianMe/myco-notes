@@ -30,14 +30,14 @@ Created {{DATE}}. This page is for you, the owner. Agents read `AGENTS.md`; this
 - **Decide about a copy beyond this computer** (below). Until you do, the notes exist only in this folder and its git history.
 
 ## Your options: protection beyond this computer
-Each step is optional; ask your agent to set it up when you want it.
+Each step is optional; ask your agent to set it up when you want it. What you chose at the start, what you declined and what is still open is kept in `setup-status.md` next to this page.
 
 | Step | Protects against | What it needs |
 |---|---|---|
 | A second copy (mirror) | this computer or disk failing | another machine or a private Git hosting account |
 | An encrypted snapshot of that copy | a mistake or an attack that reaches both copies | a backup tool and a place to keep it |
 | A restore drill | finding out too late that the copy does not work | ten minutes, now and then |
-| Sharing with a team | knowledge held by one person | a shared Git repository; see the team guide |
+| Sharing with a team (**experimental**: not yet tried with a real team) | knowledge held by one person | a shared Git repository; see the team guide |
 
 ## What you can say
 | You say | What happens |
@@ -49,3 +49,4 @@ Each step is optional; ask your agent to set it up when you want it.
 | "review the notes" | Numbered proposals for what is stale or contradicts itself; you answer each. |
 | "what did the notes say on <date>?" | The notes as they were that day. |
 | "show me the map" | The map is built and its location given. |
+| "finish setting up the notes" or "what else can Myco Notes do?" | The options you have not decided yet (the map as a wiki, a second copy, the agent's mark on commits, sharing, ...) are put to you again, one line each. |

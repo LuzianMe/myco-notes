@@ -1,10 +1,10 @@
 ---
 name: myco-notes
-description: Keep a project's knowledge in a versioned, secret-free, cross-referenced Markdown notes repository that stays accurate. Use when a change was just made to a system or codebase and the notes must be updated and committed; when asked to "update the notes", "document this", "sync", "audit the notes", "review the notes" or "commit the notes"; when asked a question about the project that its notes can answer; when the user shares a document or link to keep as a source ("save this source", "ingest this"); when the user shares a quick note, idea or voice memo to keep ("note that", "remember", "save this"); when merging another session's handoff; when asked to start a notes repository for a new project; or when the user has an existing folder of Markdown notes (written by hand, exported from a notes app, made with other AIs) to bring in.
+description: Keep a project's knowledge in a versioned, secret-free, cross-referenced Markdown notes repository that stays accurate. Use when a change was just made to a system or codebase and the notes must be updated and committed; when asked to "update the notes", "document this", "sync", "audit the notes", "review the notes" or "commit the notes"; when asked a question about the project that its notes can answer; when the user shares a document or link to keep as a source ("save this source", "ingest this"); when the user shares a quick note, idea or voice memo to keep ("note that", "remember", "save this"); when merging another session's handoff; when asked to start a notes repository for a new project ("start the myco notes here") or to finish its setup; or when the user has an existing folder of Markdown notes (written by hand, exported from a notes app, made with other AIs) to bring in.
 license: Apache-2.0
 compatibility: Needs git and python 3.8+ (Linux, macOS, Windows). rsync and ssh only for a remote-host mirror. Agent-neutral; any coding agent that reads SKILL.md or AGENTS.md can use it.
 metadata:
-  version: "0.46.5"
+  version: "0.47.0"
 ---
 
 # Myco Notes
@@ -26,7 +26,8 @@ Each mode's steps are in `<KIT>/modes/`. Read the one file that fits the request
 | A question the notes can answer | `<KIT>/modes/answer.md` |
 | An outside document or link to keep ("save this source", "ingest this") | `<KIT>/modes/ingest.md` |
 | "Update everything", "audit the notes", "read the notes thoroughly", before a handover | `<KIT>/modes/audit.md` |
-| Start a notes repository; move an older layout; update a project to a newer kit | `<KIT>/modes/setup.md` |
+| "Start the Myco Notes here", start a notes repository for a project (a guided first run); "finish setting up the notes", "what else can Myco Notes do?"; move an older layout; update a project to a newer kit | `<KIT>/modes/setup.md` |
+| "Start the Myco Notes here" in a folder that already has `.myco-notes.conf` (a clone of a teammate's notes, or your own earlier setup) | `<KIT>/modes/join.md` |
 | An existing folder of Markdown notes to bring in ("make this folder a Myco Notes repository") | `<KIT>/modes/adopt.md` |
 | Another session or person left a handoff to merge | `<KIT>/modes/merge.md` |
 | "Review the notes", a periodic check, an upgrade review | `<KIT>/modes/review.md` |

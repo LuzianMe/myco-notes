@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """bootstrap: create a new notes repository from the Myco Notes template.
 
-  tools/bootstrap <target-dir> --name "Project name" [--owner "Name"] [--tz "MST (UTC-7)"] [--no-commit]
+  tools/bootstrap <target-dir> --name "Project name" [--owner "Name"] [--tz America/Phoenix] [--no-commit]
                   [--myco-dir myco-notes] [--layout nested|flat] [--data-dir files-input --data-dir files-output ...]
                   [--new-folders ask|add|ignorelint|ignoreall]
 
@@ -15,8 +15,12 @@ the conf as DATA_DIRS and left out of the lint and the map.
 agent asks the owner), add (track it and lint it as notes), ignorelint (track it, skip the lint and the map), ignoreall (do not track, do not lint).
 An agent setting up a notes repository for a person asks them which one they want first.
 
+--tz is an IANA time zone name (America/Phoenix, Europe/Zurich, UTC); anything else is kept as text in AGENTS.md only, TIMEZONE in the conf
+stays empty (the tools then use the machine's local time) and bootstrap says so.
+
 Copies template/ into <target-dir>, fills the {{PLACEHOLDERS}}, copies tools/ and docs/*.md, makes git use the versioned hooks
-(core.hooksPath = <tools folder>/hooks), and makes the baseline commit. The target must be empty or not exist.
+(core.hooksPath = <tools folder>/hooks; a core.hooksPath or hook files the folder already has are kept, never replaced: notes-commit then
+runs the secret scan itself), and makes the baseline commit. The target must be empty or not exist.
 
 Existing notes (method section 20):
   bootstrap <new-dir> --name "Notes" --import <folder>     a new notes repository; the folder is copied as found into <notes>/imported/<folder name>/
@@ -63,6 +67,19 @@ OWNER_RULES = ("## Your project rules (kept from before Myco Notes)\n\n"
 CLAUDE_RULES = ("## Rules for agents that read CLAUDE.md (kept from before Myco Notes)\n\n"
                 "These rules were in this folder's `CLAUDE.md` before Myco Notes was added, and they still apply "
                 "alongside `AGENTS.md` (method 20.2).\n\n")
+
+
+IANA = re.compile(r"^(UTC|GMT|[A-Za-z_]+(/[A-Za-z0-9_+\-]+)+)$")
+
+
+def own_hooks(target):
+    """What the folder already uses for git hooks, or '': a core.hooksPath (local or global) or hook files in .git/hooks."""
+    hp = _myco.git("-C", target, "config", "core.hooksPath").stdout.strip()
+    if hp:
+        return f"core.hooksPath = {hp}"
+    d = os.path.join(target, ".git", "hooks")
+    mine = [f for f in (os.listdir(d) if os.path.isdir(d) else []) if not f.endswith(".sample") and os.path.isfile(os.path.join(d, f))]
+    return "hook files in .git/hooks (" + ", ".join(sorted(mine)) + ")" if mine else ""
 
 
 def pointer_only(text, name):
@@ -282,6 +299,9 @@ def main():
         print("bootstrap: --backup-to and --no-backup go with --adopt", file=sys.stderr)
         return 2
     owner = a.owner or _myco.git("config", "user.name").stdout.strip() or "owner"
+    if not IANA.match(a.tz):
+        print(f'bootstrap: "{a.tz}" is not an IANA time zone name (such as America/Phoenix or UTC): AGENTS.md keeps it as text, TIMEZONE in the conf stays empty '
+              "(quick notes then use this computer's local time). Set TIMEZONE in .myco-notes.conf when you know the name.", file=sys.stderr)
 
     my = _myco._rel(a.myco_dir) if a.layout == "nested" else ""
     if a.layout == "nested" and (not my or my.startswith(".")):
@@ -412,7 +432,7 @@ def main():
             if f.endswith(".md"):
                 put(os.path.join(docs, f), os.path.join(at(lay["docs"]), f))
 
-    subs = (("{{PROJECT_NAME}}", a.name), ("{{OWNER}}", owner), ("{{TIMEZONE}}", a.tz), ("{{DATE}}", datetime.date.today().isoformat()),
+    subs = (("{{PROJECT_NAME}}", a.name), ("{{OWNER}}", owner), ("{{TIMEZONE}}", a.tz), ("{{TIMEZONE_CONF}}", a.tz if IANA.match(a.tz) else ""), ("{{DATE}}", datetime.date.today().isoformat()),
             ("{{MYCO_DIR}}", lay["myco"]), ("{{NOTES_DIR}}", lay["notes"]), ("{{TOOLS_DIR}}", lay["tools"]), ("{{DOCS_DIR}}", lay["docs"]),
             ("{{MAP_DIR}}", lay["map"]), ("{{DATA_DIRS}}", " ".join(data)), ("{{NEW_FOLDERS}}", a.new_folders), ("{{KIT_VERSION}}", _myco.VERSION), ("{{FORMAT_VERSION}}", _myco.FORMAT_VERSION))
     tools_abs = os.path.normcase(at(lay["tools"]))
@@ -451,7 +471,12 @@ def main():
                 if os.path.isfile(p):
                     os.chmod(p, os.stat(p).st_mode | 0o111)
 
-    _myco.git("-C", target, "config", "core.hooksPath", lay["tools"] + "/hooks")
+    kept_hooks = own_hooks(target) if a.adopt else ""
+    if kept_hooks:
+        print(f"bootstrap: this folder already uses git hooks of its own ({kept_hooks}); they were left alone, so the Myco Notes secret hook is NOT active here. "
+              "notes-commit scans for secrets itself, and the pull-request check does too. To chain the hook later, ask the owner (never replace theirs).")
+    else:
+        _myco.git("-C", target, "config", "core.hooksPath", lay["tools"] + "/hooks")
     print(f"bootstrap: {'took over' if a.adopt else 'created'} {target}")
     for name in merged:
         print(f"bootstrap: the rules of your {name} still apply: they follow the new entry point in {name} (tidy them up in the first pass, method 20.4)")
@@ -484,7 +509,7 @@ def main():
         for f, ln, kind in sorted(hits)[:40]:
             print(f"  {f}:{ln} ({kind})", file=sys.stderr)
         print("  Remove each value (or move it where secrets live), then commit them with notes-commit.", file=sys.stderr)
-    n, t, d_ = lay["notes"], lay["tools"], lay["docs"]
+    n, t = lay["notes"], lay["tools"]
     print_welcome(at(n + "/getting-started.md"), n + "/getting-started.md")
     if a.adopt or a.source:
         print(f"""
@@ -496,15 +521,15 @@ Next, for the agent: the first pass (method section 20.4), guided by the import 
   Never delete originals during the import.""")
         return rc
     print(f"""
-Next, for the agent:
-  1. Fill {n}/working-agreement.md and {n}/state.md with the owner (headline facts, components).
-  2. Offer the owner the optional protection in {n}/getting-started.md as choices; set up only what they choose:
-     a mirror (MIRROR_TARGET in .myco-notes.conf, then {t}/mirror-push on a timer), an encrypted snapshot of it,
-     and {t}/restore-drill once.
-  3. python3 {t}/build-notes-map.py   (navigable map with backlinks and history)
+Next, for the agent: the guided second round (modes/setup.md, steps 4 to 7). Do not stop after the first round.
+  1. Fill {n}/working-agreement.md and {n}/state.md with the owner (headline facts, components); propose the project's main parts as areas.
+  2. Run {t}/setup-options --ask and put its numbered questions to the owner in ONE message (recommendation first, "defaults" accepts all).
+     Apply each yes with {t}/setup-options --apply ID (or do the step it names) and record every answer, also a no or a later, with
+     {t}/setup-options --record ID on|declined|later. Say that team use is experimental. Set up only what the owner chose.
+  3. python3 {t}/build-notes-map.py and show the owner where to open it ({lay['map']}/index.html, {lay['map']}/graph.html).
   4. Commit after every meaningful update:  {t}/notes-commit "what changed and why"
      (New folders and files in the root: NEW_FOLDERS={a.new_folders} in .myco-notes.conf; with 'ask' notes-commit stops and lists them.)
-  5. Sharing with a team (GitHub or GitHub Enterprise): see {d_}/TEAM.md; teammates run {t}/setup-clone after cloning.
+  5. Finish with one quick note as a demonstration ({t}/capture --commit "...") and tell the owner what to say next (getting-started.md).
   (On Windows in cmd or PowerShell write {t.replace('/', chr(92))}\\notes-commit; in Git Bash, WSL, macOS and Linux write {t}/notes-commit.)""")
     return rc
 

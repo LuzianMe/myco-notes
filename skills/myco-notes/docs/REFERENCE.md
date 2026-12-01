@@ -24,7 +24,8 @@ They live in each notes repository's `myco-notes/tools/`. Each has a launcher wi
 | `asof DATE [NOTE]` | What the notes said on a date; `--since`, `--grep`, `--history NOTE`. |
 | `build-notes-map.py` | The searchable map with backlinks and history, and `graph.html` (the mycelium view); `--public` writes a public graph for a website (section 6); `--layout wiki` lays the map out like a wiki site (section 7). |
 | `mirror-push`, `restore-drill` | A second copy, and proof that it can be restored. |
-| `doctor` | Read-only health check: kit version, hook, layout, settings. |
+| `doctor` | Read-only health check: kit version, hook, layout, settings, setup options not decided. |
+| `setup-options` | The one list of options (map as a wiki, a second copy, solo, the agent's commit line, ...) with their status; `--ask` prints what is still to put to the owner, `--apply ID` turns one on, `--record ID on\|declined\|later` keeps the answer in `setup-status.md`. The first run, `relocate` and `doctor` read it. |
 | `bootstrap` | A new notes repository (`--data-dir`, `--new-folders`), or take over a folder (`--import`, `--adopt`). Run from the kit. |
 | `relocate` | Move an older notes repository into the single folder, or refresh a notes repository's tools and docs from a newer kit; `--move-reviews` moves review files kept in `plans/` into `reviews/` (format 1.2). Run from the kit. |
 | `secret-scan`, `hooks/pre-commit`, `ci-check`, `setup-clone` | The secret rules, the commit hook (secret scan of the added lines), the pull-request check (secret scan and lint), per-clone set-up. |
@@ -56,7 +57,7 @@ Set `NEW_FOLDERS` in `.myco-notes.conf` to apply one answer every time.
 
 ## 4. Files a notes repository has (created by `bootstrap`)
 
-`AGENTS.md`/`CLAUDE.md`; `<notes>/working-agreement.md`; `<notes>/state.md`; `<notes>/runbook.md`; `<notes>/sync-tracker.md`; `<notes>/plans/backlog.md`; `<notes>/logs/`; `<notes>/scripts/`; `<notes>/verification/verification.md`; `<notes>/archive/`; `.myco-notes.conf`; `<tools>/`; `<docs>/` (`<notes>` is `myco-notes` by default, so these are `myco-notes/state.md` and so on).
+`AGENTS.md`/`CLAUDE.md`; `<notes>/getting-started.md` (the owner's page); `<notes>/setup-status.md` (the options and the owner's answers); `<notes>/working-agreement.md`; `<notes>/state.md`; `<notes>/runbook.md`; `<notes>/sync-tracker.md`; `<notes>/plans/backlog.md`; `<notes>/logs/`; `<notes>/scripts/`; `<notes>/verification/verification.md`; `<notes>/archive/`; `.myco-notes.conf`; `<tools>/`; `<docs>/` (`<notes>` is `myco-notes` by default, so these are `myco-notes/state.md` and so on).
 
 ## 5. Configuration
 

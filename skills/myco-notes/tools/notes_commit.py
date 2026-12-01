@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import _myco  # noqa: E402
+import secret_scan  # noqa: E402
 
 
 def fail(msg, code=1):
@@ -368,6 +369,16 @@ def main():
         elif check_sh and os.path.isfile(f) and is_shell_script(f, hooks_prefix):
             if not shell_syntax_ok(f):
                 fail(f"syntax error in {f}, not committing")
+
+    if _myco.git("config", "core.hooksPath").stdout.strip() != hooks_prefix.rstrip("/"):
+        # The project keeps hooks of its own (bootstrap leaves them alone), so the secret-refusing hook does not run: scan here instead.
+        diff = _myco.git("diff", "--cached", "-U0", "--no-color", *(["--"] + only if only else [])).stdout
+        hits = secret_scan.scan(diff, secret_scan.read_allow(root, conf))
+        if hits:
+            print("notes-commit: possible secret in the added lines (values hidden):", file=sys.stderr)
+            for h in hits[:20]:
+                print("  " + secret_scan.format_hit(h), file=sys.stderr)
+            fail("not committing; remove the value and write where the secret lives instead")
 
     full = msg + (f"\n\n{trailer}" if trailer and not a.human else "")
     rc = subprocess.run(["git", "commit", "-q", "-m", full, *(["--"] + only if only else [])]).returncode  # hook output goes to the terminal
