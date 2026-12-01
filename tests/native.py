@@ -1145,7 +1145,14 @@ def main():
         check("setup-options lists every option, none decided on a new repository", rc == 0 and all(o["id"] in out for o in setup_options.OPTIONS) and "not asked" in out and "(experimental)" in out, out)
         rc, out = run(so + ["--ask"], sp)
         check("setup-options --ask puts numbered questions with the recommendation, and marks team use experimental",
-              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "[map-wiki]" in out and "EXPERIMENTAL" in out, out)
+              rc == 0 and out.count("Recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "1." in out and "experimental" in out.lower(), out)
+        body = out.split("----- show the owner exactly this -----")[1].split("----- end -----")[0]
+        qs = [l for l in body.splitlines() if re.match(r"^\d+\. ", l)]
+        check("--ask prints a block that can be shown as it is: numbered, one question per line (short), the recommendation on its own line, a blank line between, no ids or commands, and says to wait",
+              len(qs) == out.count("Recommended:") and all(len(l) <= 170 for l in body.splitlines()) and body.count("\n\n") >= len(qs)
+              and "[" not in body and "--" not in body.replace("----- end -----", "") and "STOP and wait" in out and "Numbers -> ids:" in out, out)
+        rc, out = run(so + ["--ask", "--details"], sp)
+        check("--ask --details gives the agent how each option is done", rc == 0 and "how:" in out and "[map-wiki]" in out, out)
         rc, out = run(so + ["--apply", "map-wiki"], sp)
         check("--apply map-wiki writes the layout and records it", rc == 0 and '"layout": "wiki"' in read(os.path.join(sp, ".myco-notes-map.json"))
               and re.search(r"\| map-wiki \| on \|", read(os.path.join(sp, MY, "setup-status.md"))), out)
