@@ -78,6 +78,7 @@ def main():
     ap.add_argument("--history", metavar="NOTE")
     ap.add_argument("args", nargs="*", help="WHEN [NOTE]")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(a.root)
     if not root:
         err("asof: not inside a git repository")

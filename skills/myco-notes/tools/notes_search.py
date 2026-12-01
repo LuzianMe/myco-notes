@@ -141,6 +141,7 @@ def main():
     ap.add_argument("--notes-only", action="store_true", help="leave out records (logs, archive, inbox, imported, sources)")
     ap.add_argument("query", nargs="+")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(a.root) or os.path.abspath(a.root)
     lay = _myco.layout(root)
     res, keys = search(root, lay, a.query, a.notes_only)

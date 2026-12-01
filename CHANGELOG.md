@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.47.2
+- **The tools find their own notes repository.** In a test on a fresh project an agent ran `setup-options` by its full path from a folder outside the notes repository; the tool looked only in the current folder, refused ("not a Myco Notes repository") and the status updates did not apply until the agent re-ran it with the right root. Now `setup-options`, `doctor`, `resume`, `index`, `search`, `asof`, the lint and the map builder use the current folder when it is inside a notes repository, and otherwise the repository they sit in (`capture` and `notes-commit` already did). An explicit `--root` is taken as given; `doctor` and `setup-options` say what to do when they find no repository.
+- **`setup.md`** says where the tools run and that "not a Myco Notes repository" means the wrong folder, nothing changed, run it again, and check at the end that `setup-status.md` holds every answer.
+- **Tests:** each of those tools is run by its full path from an unrelated folder; an explicit wrong `--root` is still refused.
+
 ## 0.47.1
 - **The setup questions are readable.** In a test on a fresh project the agent put round 2 into one running paragraph (`1) ... 2) ...`) and round 1 into one sentence. `modes/setup.md` now says how a round looks: a numbered list, one short question per line, the recommendation on its own line under it, a blank line between questions, no ids or commands, one line on how to answer, and a sample of round 1. The agent must stop and wait after each round: it fills no notes and applies nothing before the answer, and asks for a value (name, folder, address) only after the yes.
 - **`setup-options --ask` prints round 2 ready to show:** a short question and a "Recommended:" line per option between two marker lines, with the agent's instructions and the number-to-id map above them. `--details` prints the long form (how each option is done) for the agent.

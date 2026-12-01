@@ -230,9 +230,10 @@ def main():
     ap.add_argument("--record", nargs=2, metavar=("ID", "STATUS"))
     ap.add_argument("--note", default="")
     a = ap.parse_args()
+    a.root = _myco.default_root(a.root, HERE)
     root = _myco.toplevel(os.path.abspath(a.root))
     if not root or not os.path.isfile(os.path.join(root, ".myco-notes.conf")):
-        print(f"setup-options: {os.path.abspath(a.root)} is not a Myco Notes repository", file=sys.stderr)
+        print(f"setup-options: {os.path.abspath(a.root)} is not a Myco Notes repository; run it from inside the notes repository, call it by its full path, or pass --root DIR", file=sys.stderr)
         return 2
     if a.record or a.apply:
         oid = a.apply or a.record[0]
