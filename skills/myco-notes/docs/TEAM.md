@@ -4,6 +4,8 @@ area: Kit documents
 ---
 # Myco Notes for a team (GitHub, GitHub Enterprise and similar)
 
+> **Status: experimental.** The mechanics are tested by the kit's own tests (branches, the pull-request check files, per-clone set-up), but no real team has used this routine yet, and the GitHub steps (the check, branch protection, code owners) have not been tried with a second person. Start solo; if you try it with a team, tell the kit's maintainer what broke.
+
 The notes live in a git repository, so a team shares it like code. This page is the set-up and the working routine. The reasons are in `METHODOLOGY.md` section 18.
 
 Paths below assume the default single-folder layout (`myco-notes/tools/...`). In a notes repository made before 0.6.0 the tools are at `tools/...`; use the tools folder named in `.myco-notes.conf` (`TOOLS_DIR`). `myco-notes/tools/relocate` moves an older notes repository into the single folder.

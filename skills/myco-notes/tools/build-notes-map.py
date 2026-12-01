@@ -201,6 +201,8 @@ def main():
         import markdown as md_lib
     except Exception:
         md_lib = None
+        print("note: the Python package 'markdown' is not installed, so the pages show each note as plain text (links still work). "
+              "pip install --user markdown gives the formatted view.", file=sys.stderr)
 
     files = []
     for dp, dn, fn in os.walk(root):

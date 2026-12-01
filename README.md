@@ -6,6 +6,46 @@
 
 **Your AI agent forgets everything between sessions. Your notes should not.** Myco Notes keeps a project's knowledge in plain Markdown and git, and keeps it **true**: every change is written down with its evidence, notes name the notes they relate to, nothing secret gets committed, and nothing is deleted, only superseded. Linked together, a project's notes form a **mycelium**: in plain terms a *notebase*, what a codebase is to code.
 
+## Install, update, use
+
+**Version 0.47.0.** Pick your agent. All three do the same thing in the end: you open a session in your project and say **"start the myco notes here"**.
+
+### Claude Code
+1. **Install** (once, in any Claude Code session):
+   ```
+   /plugin marketplace add LuzianMe/myco-notes
+   /plugin install myco-notes@myco-notes
+   ```
+   Then start a new session so the skill loads.
+2. **Use:** open Claude Code in your project and say *"start the myco notes here"*. The agent guides you through the whole setup (below).
+3. **Update:** `/plugin marketplace update myco-notes`, then update the plugin from the `/plugin` menu (in a terminal: `claude plugin marketplace update myco-notes`, then `claude plugin update myco-notes@myco-notes`); start a new session. Then, in each notes repository, say *"update this notes repository to the new Myco Notes version"*.
+
+### OpenAI Codex
+1. **Install** (once, in a terminal):
+   ```bash
+   codex plugin marketplace add LuzianMe/myco-notes
+   codex plugin add myco-notes@myco-notes
+   ```
+   Start a new Codex session. (No plugin system? See "Other agents" below: Codex also reads skills from `~/.agents/skills`.)
+2. **Use:** open Codex in your project and say *"start the myco notes here"*. Codex runs in a sandbox: it may ask for your approval to write outside the project folder, to commit (the `.git` folder is protected) or to use the network (a mirror, a push). Say yes once per kind, or run the one command it names in your own terminal.
+3. **Update:** `codex plugin marketplace upgrade`, then a new session; then say *"update this notes repository to the new Myco Notes version"* in each notes repository.
+
+### Other agents, or no agent
+- **An agent that reads [Agent Skills](https://agentskills.io/specification):** clone this repository and copy or link `skills/myco-notes/` into the agent's skills folder (it is self-contained), then say *"start the myco notes here"*. Update: `git pull`, and say *"update this notes repository to the new Myco Notes version"*.
+- **Codex by hand:** `git clone https://github.com/LuzianMe/myco-notes.git ~/.agents/myco-notes-kit`, then `mkdir -p ~/.agents/skills && ln -s ~/.agents/myco-notes-kit/skills/myco-notes ~/.agents/skills/myco-notes`; restart Codex.
+- **Any other agent:** clone this repository and tell it to read `skills/myco-notes/SKILL.md` as a procedure; once a notes repository exists, point it at the repository's `AGENTS.md`.
+- **No agent:** see [Without an agent](#without-an-agent).
+
+### What happens when you say "start the myco notes here"
+The agent does not just pick defaults; it guides you in two rounds (say **"defaults"** to accept every recommendation):
+1. **The basics, in one message:** where the notes live (recommended: their own folder next to your project, so the project stays untouched), project name, owner, time zone, which folders are data and not notes, and what to do with new folders. It creates the repository and tells you in plain words what you now have.
+2. **The options, in one message:** the Python `markdown` package if it is missing (needed for fully formatted map pages; you decide whether to install it), the notes map as a wiki, building and opening the map and the network view, solo or shared use, a mark on commits the agent makes, a second copy of the notes and a restore drill, filling the first notes from your README and docs, and a pointer in your project's own `AGENTS.md`. Every answer, also "no" and "later", is kept in `myco-notes/setup-status.md`.
+3. **A first try:** it fills the first notes with you, builds the map, saves one quick note and tells you what to say next. Later, *"finish setting up the notes"* or *"what else can Myco Notes do?"* asks the open options again.
+
+If a teammate already made the notes repository and you cloned it, the same sentence *joins* it instead (hook switched on for your clone, a short tour, no new repository). Sharing with a team is **experimental**: the kit's tests cover the mechanics, but no real team has used it yet; start solo.
+
+**Which version do I have?** In a notes repository, `myco-notes/tools/doctor` shows the version of its tools and the one recorded in `.myco-notes.conf`; the plugin's version is shown in `/plugin` (Claude Code), and from the kit `python3 <KIT>/tools/doctor.py --root .` also says whether the repository's tools are older than the kit. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
 ![The notes of a demo project growing commit by commit in the mycelium view, then the network turning in 3D while it changes through the themes](.github/assets/mycelium.webp)
 
 *A made-up project's notes growing commit by commit, then turning in 3D through the themes. **[Open the live demo](https://luzianme.github.io/myco-notes/graph.html)** or browse [its notes map](https://luzianme.github.io/myco-notes/).*
@@ -21,45 +61,16 @@ You keep working and talking to your agent. The agent follows six rules, the too
 
 The framework is two documents: the method, [METHODOLOGY.md](skills/myco-notes/docs/METHODOLOGY.md) (how to work and why), and the format, [FORMAT.md](skills/myco-notes/docs/FORMAT.md) (what the notes look like on disk, an open, versioned spec). The tools, skill and plugins here are its **reference implementation**; your notes depend on the format, not on this code. Plain Markdown, git and Python 3.8+ (standard library) on Linux, macOS and Windows, with Claude Code, Codex, other agents that read [Agent Skills](https://agentskills.io/specification), or no agent at all.
 
-## Install
+## Updating a notes repository
 
-**Claude Code**
-```
-/plugin marketplace add LuzianMe/myco-notes
-/plugin install myco-notes@myco-notes
-```
-
-**OpenAI Codex**
-```bash
-codex plugin marketplace add LuzianMe/myco-notes
-codex plugin add myco-notes@myco-notes
-```
-
-<details><summary>Codex without the plugin system, other agents, no agent</summary>
-
-- **Codex, by hand:** Codex reads skills from `~/.agents/skills` (all projects) or `.agents/skills` in a repository and follows symlinks:
-  ```bash
-  git clone https://github.com/LuzianMe/myco-notes.git ~/.agents/myco-notes-kit
-  mkdir -p ~/.agents/skills && ln -s ~/.agents/myco-notes-kit/skills/myco-notes ~/.agents/skills/myco-notes
-  ```
-  Restart Codex if the skill does not appear. `codex plugin marketplace upgrade` and the same `add` pick up a new release.
-- **Other agents with Agent Skills:** copy or link `skills/myco-notes/` into the agent's skills folder; it is self-contained.
-- **Any other agent:** clone this repository and tell it to read `skills/myco-notes/SKILL.md` as a procedure; once a notes repository exists, point it at the repository's `AGENTS.md`.
-- **No agent:** see [Without an agent](#without-an-agent).
-</details>
-
-Then ask: *"start a Myco Notes repository for my project"*. The agent asks its set-up questions in one message (where the notes live, name and owner, time zone, data folders; "defaults" accepts them all) and creates the repository.
-
-## Updating
-
-Update the kit, then refresh the copy of the tools and docs that each notes repository keeps. In Claude Code, `/plugin marketplace update myco-notes`, then update the plugin from the `/plugin` menu (or `claude plugin update myco-notes@myco-notes` in a terminal); in Codex, `codex plugin marketplace upgrade`. Then ask your agent *"update this notes repository to the new Myco Notes version"*, or do it yourself from the kit (on a clean git repository):
+After updating the kit (above), refresh the copy of the tools and docs that each notes repository keeps: ask your agent *"update this notes repository to the new Myco Notes version"*, or do it yourself from the kit (on a clean git repository):
 
 ```bash
 python3 <KIT>/tools/relocate.py --root ~/projects/my-project           # dry run: lists what it would copy
 python3 <KIT>/tools/relocate.py --root ~/projects/my-project --apply
 ```
 
-It copies only new and changed files in `myco-notes/tools/` and `myco-notes/docs/` and moves `KIT_VERSION` in `.myco-notes.conf`; your notes and `AGENTS.md` are never touched. The documents in `myco-notes/docs/` are the kit's own and are replaced on every refresh, so keep your own text elsewhere. It also tells the agent about features your project has not turned on (the wiki layout, the `reviews/` folder), which it offers in one line each and enables only on your yes. Then run the lint, rebuild the map and commit with `notes-commit`. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+It copies only new and changed files in `myco-notes/tools/` and `myco-notes/docs/` and moves `KIT_VERSION` in `.myco-notes.conf`; your notes and `AGENTS.md` are never touched. The documents in `myco-notes/docs/` are the kit's own and are replaced on every refresh, so keep your own text elsewhere. It then asks the agent to put the options your repository has not decided yet (the wiki layout, a second copy, the agent's commit line, ...) to you in one message, from the same list the first run uses (`myco-notes/tools/setup-options --ask`); only your yeses are applied. Then run the lint, rebuild the map and commit with `notes-commit`.
 
 ## What you say, what happens
 
@@ -70,6 +81,8 @@ It copies only new and changed files in `myco-notes/tools/` and `myco-notes/docs
 | "what changed on the router?" | Answers from the notes (the note index, or a ranked `search` when there are many), naming the files; offers to keep an answer that took real digging. |
 | "save this source: <link>" | Keeps the document as found, then proposes what it changes in your notes. |
 | "review the notes" | Reads what changed since the last review and writes each fix as a numbered proposal; you answer yes, no or a change. "full review" reads everything. |
+| "start the myco notes here" | A guided first run in two rounds (the basics, then every option), each answer recorded; in a clone of a teammate's notes it joins instead. |
+| "finish setting up the notes", "what else can Myco Notes do?" | The options you have not decided yet are put to you again, one line each. |
 | "make this folder a Myco Notes repository" | Takes over an existing folder of Markdown notes (Obsidian vaults included): as a copy or in place after a zip backup, keeping its structure or reorganised. Secrets are scanned first, links keep working, nothing original is deleted. |
 
 At the start of each session the agent reads a short briefing (`resume`) and tells you in a few lines what is current, unfinished, or waiting on you.
@@ -114,7 +127,7 @@ This map holds the text of your notes (for the search), unlike the graph, so kee
 
 - **A colony:** the read-order notes sit in the middle and every other note grows outward by how many links it is from them; mentions are threads in the colour of the note that writes them. In depth it is a ball you can turn any way; it stays still until you drag it (a **Spin** button, or `?spin=1`, makes it turn by itself when left alone).
 - **Alive:** recently changed notes glow, notes past a review date wilt, a missing reference ends in a `?`, a selected note's threads fire like neurons, and **Replay** (Space) grows the network commit by commit.
-- **Light on a budget device:** on a slow machine the drawing steps down by itself (less pixel density, fewer redraws, plain threads). the graphics card draws the threads and notes (WebGL 2, the default since 0.46.0; `?gl=0` switches it off) `?perf=1` shows the frame rate and where the time goes, and `?bench=1` runs a short self-test (card against processor) and saves the numbers as a file, so you can see how it runs on your own machine ([options](skills/myco-notes/docs/REFERENCE.md#63-options-of-the-full-view)).
+- **Light on a budget device:** on a slow machine the drawing steps down by itself (less pixel density, fewer redraws, plain threads). The graphics card draws the threads and notes (WebGL 2, the default since 0.46.0; `?gl=0` switches it off). `?perf=1` shows the frame rate and where the time goes, and `?bench=1` runs a short self-test (card against processor) and saves the numbers as a file, so you can see how it runs on your own machine ([options](skills/myco-notes/docs/REFERENCE.md#63-options-of-the-full-view)).
 - **For everyone:** nine themes checked for readable contrast, a screensaver, phone, keyboard and screen-reader use, reduced motion respected. Only titles, paths, counts and commit subjects go into the page, never a note's text.
 - **On a website:** `?embed=1` shows only the network on a transparent page, and `build-notes-map.py --public` writes a copy that holds only the labels you approve ([example](https://luzianme.github.io/myco-notes/embed.html), [how](skills/myco-notes/docs/REFERENCE.md#6-the-mycelium-view-on-a-website)).
 
@@ -132,7 +145,9 @@ Claude Code on the web or in the Claude app's Code tab works on a copy of your n
 - **Not from there:** anything on your own network (mirrors over ssh, a map on your own server). **Plain chat** without the Code tab has no repository; ask it for a handoff and merge that later.
 </details>
 
-## Sharing with a team
+## Sharing with a team (experimental)
+> The mechanics are covered by the kit's tests, but no real team has used this yet and the GitHub steps (the check, branch protection, code owners) have not been tried with a second person. Start solo.
+
 Put the notes in a private repository on GitHub, GitHub Enterprise or any git host. New notes come with a pull-request check (secret scan and lint), a CODEOWNERS file and a PR template. Teammates run `myco-notes/tools/setup-clone` once and change notes with `myco-notes/tools/notes-commit --branch NAME --pr "message"`. Set-up and conflict handling: [TEAM.md](skills/myco-notes/docs/TEAM.md).
 
 ## What it runs and what it sends

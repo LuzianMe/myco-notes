@@ -27,7 +27,7 @@ sys.path.insert(0, HERE)
 import _myco  # noqa: E402
 
 TOOLS = ("asof", "ci-check", "doctor", "mirror-push", "notes-commit", "relocate", "restore-drill", "resume",
-         "secret-scan", "setup-clone")
+         "secret-scan", "setup-clone", "setup-options")
 
 
 def tools_version(tools_dir):
@@ -125,7 +125,8 @@ def main():
     hp = _myco.git("-C", root, "config", "core.hooksPath").stdout.strip()
     want = lay["tools"] + "/hooks"
     if hp != want:
-        fix(f"git does not use the versioned hook (core.hooksPath is {hp or 'not set'}, expected {want}): run {lay['tools']}/setup-clone")
+        fix(f"git does not use the versioned hook (core.hooksPath is {hp or 'not set'}, expected {want}): run {lay['tools']}/setup-clone"
+            + (" (if this is on purpose because the project has hooks of its own, leave it: notes-commit then scans for secrets itself)" if hp else ""))
     elif not os.path.isfile(os.path.join(root, *want.split("/"), "pre-commit")):
         fix(f"{want}/pre-commit is missing: refresh the tools with relocate")
     else:
@@ -151,6 +152,15 @@ def main():
         ok(f"generated map {lay['map']}/ is gitignored")
     else:
         fix(f"the generated map {lay['map']}/ is not in .gitignore")
+    try:
+        import setup_options   # the repository's own copy next to this file, or the kit's
+        left = [o["id"] for o, s in setup_options.states(root) if s in ("not asked", "later")]
+        if left:
+            print(f"  note  {len(left)} setup option(s) not decided yet ({', '.join(left)}): ask the agent to finish the setup, or run {lay['tools']}/setup-options --ask")
+        else:
+            ok("every setup option has an answer")
+    except Exception:   # an older copy of the tools without the list: relocate refreshes them
+        pass
     if not os.path.isfile(os.path.join(root, ".gitattributes")):
         fix(".gitattributes is missing (line endings may differ between Windows and other systems)")
 

@@ -1135,6 +1135,80 @@ def main():
             check("public graph: --public needs --out", rc == 2 and "--out" in out, out)
             full = read(os.path.join(demo, MY, "map", "graph.html"))
             check("the full view still names its notes and stays out of embed mode unless asked", "sensor-node" in full and 'if(false||q' in full, "")
+
+        print("0.47.0: the guided first run (setup-options, join, kept hooks, time zone)")
+        import setup_options
+        sp = os.path.join(tmp, "setupproj")   # a fresh repository: nothing decided yet (the one above has had a mirror and a remote)
+        run(L(kit, "bootstrap") + [sp, "--name", "Setup", "--tz", "UTC"], tmp)
+        so = L(sp, "setup-options", T)
+        rc, out = run(so, sp)
+        check("setup-options lists every option, none decided on a new repository", rc == 0 and all(o["id"] in out for o in setup_options.OPTIONS) and "not asked" in out and "(experimental)" in out, out)
+        rc, out = run(so + ["--ask"], sp)
+        check("setup-options --ask puts numbered questions with the recommendation, and marks team use experimental",
+              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "[map-wiki]" in out and "EXPERIMENTAL" in out, out)
+        rc, out = run(so + ["--apply", "map-wiki"], sp)
+        check("--apply map-wiki writes the layout and records it", rc == 0 and '"layout": "wiki"' in read(os.path.join(sp, ".myco-notes-map.json"))
+              and re.search(r"\| map-wiki \| on \|", read(os.path.join(sp, MY, "setup-status.md"))), out)
+        rc, out = run(so + ["--apply", "trailer"], sp)
+        check("--apply trailer without a value is refused", rc == 2 and "--value" in out, out)
+        rc, out = run(so + ["--apply", "trailer", "--value", "Co-Authored-By: Test <t@example.com>"], sp)
+        check("--apply trailer sets AGENT_TRAILER", rc == 0 and "Co-Authored-By: Test" in read(os.path.join(sp, ".myco-notes.conf")), out)
+        rc, out = run(so + ["--record", "mirror", "declined", "--note", "no place yet"], sp)
+        rc2, out2 = run(so, sp)
+        check("--record keeps a no, and the status shows it", rc == 0 and re.search(r"declined\s+mirror", out2) and "no place yet" in read(os.path.join(sp, MY, "setup-status.md")), out + out2)
+        check("an unknown option or status is a usage error", run(so + ["--record", "nope", "on"], sp)[0] == 2 and run(so + ["--record", "mirror", "maybe"], sp)[0] == 2)
+        rc, out = run(L(proj, "doctor", T), sp)
+        check("doctor says how many setup options are still open", "setup option(s) not decided yet" in out, out)
+        _saved = sys.modules.get("markdown")
+        sys.modules["markdown"] = None   # importing it now fails, as on a machine without the package
+        try:
+            absent = not setup_options.markdown_installed()
+            os.makedirs(os.path.join(tmp, "nomd"), exist_ok=True)
+            st = dict((o["id"], s) for o, s in setup_options.states(sp))
+        finally:
+            if _saved is None:
+                sys.modules.pop("markdown", None)
+            else:
+                sys.modules["markdown"] = _saved
+        check("a missing markdown package is detected and the option is still to be asked (the owner decides)", absent and st["markdown"] in ("not asked", "later"), str(st))
+        check("the markdown option says what it gives and how to install it, and never suggests --break-system-packages as the way",
+              "plain text" in setup_options.by_id("markdown")["ask"] and "pip install --user markdown" in setup_options.by_id("markdown")["ask"]
+              and "never --break-system-packages" in setup_options.by_id("markdown")["enable"])
+        tpl_conf = read(os.path.join(SKILL, "template", ".myco-notes.conf"))
+        missing_keys = sorted(setup_options.conf_template_keys(tpl_conf) - setup_options.covered_keys() - {"MYCO_DIR", "NOTES_DIR"})
+        check("every setting of the conf template is on the option list or in a group named there (a new setting cannot be forgotten)", not missing_keys, str(missing_keys))
+        fresh = setup_options.HEAD.format(tools="{{TOOLS_DIR}}") + "\n".join(f"| {o['id']} |  |  |  |" for o in setup_options.OPTIONS) + "\n"
+        check("the starter setup-status.md equals what the tool writes for an empty status", read(os.path.join(SKILL, "template", "notes", "setup-status.md")) == fresh)
+        check("the starter setup-status.md is a starter note an update offers", any(r == "setup-status.md" for r, _v, _w in _myco.TEMPLATE_NOTES_ADDED))
+        skill_md = read(os.path.join(SKILL, "SKILL.md"))
+        check("SKILL.md routes 'start the myco notes here' to setup.md and a clone to join.md, and both mode files exist",
+              "start the myco notes here" in skill_md.lower() and "modes/join.md" in skill_md and os.path.isfile(os.path.join(SKILL, "modes", "join.md"))
+              and "setup-options --ask" in read(os.path.join(SKILL, "modes", "setup.md")) and "setup-options --ask" in read(os.path.join(SKILL, "modes", "join.md")))
+        check("the entry-point template and the owner's page name the options and the experimental team use",
+              "setup-options" in read(os.path.join(SKILL, "template", "AGENTS.md")) and "experimental" in read(os.path.join(SKILL, "template", "notes", "getting-started.md")).lower()
+              and "experimental" in read(os.path.join(SKILL, "docs", "TEAM.md")).lower())
+        tz = os.path.join(tmp, "tzcheck")
+        rc, out = run(L(kit, "bootstrap") + [tz, "--name", "Tz", "--tz", "MST (UTC-7)"], tmp)
+        check("a time zone that is not an IANA name is said so, kept as text in AGENTS.md and left out of the conf",
+              rc == 0 and "not an IANA time zone" in out and 'TIMEZONE=""' in read(os.path.join(tz, ".myco-notes.conf")) and "MST (UTC-7)" in read(os.path.join(tz, "AGENTS.md")), out)
+        tz2 = os.path.join(tmp, "tzcheck2")
+        rc, out = run(L(kit, "bootstrap") + [tz2, "--name", "Tz", "--tz", "America/Phoenix"], tmp)
+        check("an IANA name is written into the conf", rc == 0 and 'TIMEZONE="America/Phoenix"' in read(os.path.join(tz2, ".myco-notes.conf")) and "not an IANA" not in out, out)
+        if not WIN:   # a hook file of the folder's own is kept: nothing replaces core.hooksPath, and notes-commit scans for secrets itself
+            code = os.path.join(tmp, "codeproj")
+            git(tmp, "init", "-q", code)
+            git(code, "config", "user.email", "t@example.com")
+            git(code, "config", "user.name", "T")
+            write(os.path.join(code, ".husky", "pre-commit"), "#!/bin/sh\nexit 0\n")
+            git(code, "config", "core.hooksPath", ".husky")
+            write(os.path.join(code, "README.md"), "# app\n")
+            git(code, "add", "-A")
+            git(code, "commit", "-qm", "init")
+            rc, out = run(L(kit, "bootstrap") + [code, "--name", "App", "--adopt", "--no-backup"], tmp)
+            check("adopting a code project keeps its own core.hooksPath and says so", rc == 0 and git(code, "config", "core.hooksPath")[1].strip() == ".husky" and "left alone" in out, out)
+            write(os.path.join(code, MY, "plans", "leak.md"), "token ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789AB\n")
+            rc, out = run(L(code, "notes-commit", T) + ["add a secret"], code)
+            check("notes-commit scans for secrets itself when the project's own hooks stay", rc != 0 and "possible secret" in out, out)
     finally:
         def _force(func, path, _exc):
             os.chmod(path, 0o700)

@@ -40,8 +40,9 @@ Working through pull requests (a cloud session, a branch per change; experimenta
 - `{{TOOLS_DIR}}/notes-lint.py` : reference, heading, freshness, ledger, summary, sync-log and secret checks.
 - `{{TOOLS_DIR}}/build-notes-map.py` : generate the navigable map with backlinks and history, plus `graph.html`, the notes as a network with a timeline replay.
 - `{{TOOLS_DIR}}/mirror-push`, `{{TOOLS_DIR}}/restore-drill` : second copy and proof it can be restored.
-- `{{TOOLS_DIR}}/doctor` : read-only health check (kit version, hook, layout, settings).
-- Shared repository: run `{{TOOLS_DIR}}/setup-clone` once after cloning; change notes on a branch (`{{TOOLS_DIR}}/notes-commit --branch NAME --pr "message"`); CI (`{{TOOLS_DIR}}/ci-check`) must pass; see `{{DOCS_DIR}}/TEAM.md`.
+- `{{TOOLS_DIR}}/doctor` : read-only health check (kit version, hook, layout, settings, setup options not decided).
+- `{{TOOLS_DIR}}/setup-options` : the options of this repository and their status (`--ask`: the ones still to put to the owner; `--apply ID`, `--record ID on|declined|later`); answers are kept in `{{NOTES_DIR}}/setup-status.md`. Run it when the owner says "finish setting up the notes" or "what else can Myco Notes do?".
+- Shared repository (EXPERIMENTAL: not yet tried with a real team): run `{{TOOLS_DIR}}/setup-clone` once after cloning; change notes on a branch (`{{TOOLS_DIR}}/notes-commit --branch NAME --pr "message"`); CI (`{{TOOLS_DIR}}/ci-check`) must pass; see `{{DOCS_DIR}}/TEAM.md`.
 - Method: `{{DOCS_DIR}}/METHODOLOGY.md` (if present) or the Myco Notes method it was copied from.
 
 ## Project facts an agent needs immediately

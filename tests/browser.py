@@ -416,7 +416,7 @@ def bench_checks(b, base):
     check("the benchmark runs by itself and finishes with every situation, in both ways of drawing where WebGL 2 exists, no error", ok and names == want, f"{names} {errs}")
     if got:
         check("every situation has frames and a frame rate, and the file holds no note name",
-              all(p["frames"] > 0 and p["fps"] > 0 for p in got["phases"]) and got["notes"] == 60 and "note" not in " ".join(k for p in got["phases"] for k in p) and got["theme"] == "dark", str(got["phases"][:2]))
+              all(p["frames"] > 0 and p["fps"] > 0 for p in got["phases"]) and got["notes"] == 61 and "note" not in " ".join(k for p in got["phases"] for k in p) and got["theme"] == "dark", str(got["phases"][:2]))
         check("the panel shows the table and the buttons, and the page is back to how it was (still, the card drawing)",
               pg.locator("#bench #bdl").count() == 1 and pg.locator("#bench table tr").count() == len(want) + 1, "")
         check("the benchmark's turn by hand is drawn as a real one: the glow as lines", pg.evaluate("window.GLOW.stroke") > 0, str(pg.evaluate("window.GLOW")))

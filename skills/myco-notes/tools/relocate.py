@@ -445,6 +445,9 @@ def refresh_only(root, old, conf, a, self_run):
         tips.append("New since 0.43.0: the notes map has an optional wiki layout (a tree of the groups, breadcrumbs, an outline, 'what links here' with summaries, recent changes, search across the text, and a theme of the project's own). "
                     "Tell the owner in one line and offer it; on a yes add \"layout\": \"wiki\" to .myco-notes-map.json (create the file if it is missing; keep its other keys), rebuild the map and show the owner the result. "
                     "Without a yes the classic map stays. Optional colours, fonts and radius: \"theme\" (docs/REFERENCE.md section 7).")
+    tips.append(f"Run `{old['tools']}/setup-options --ask --since {conf.get('KIT_VERSION', '0').strip().strip(chr(34) + chr(39)) or '0'}` (from the new kit if the repository's own copy is still missing): it lists the options the kit has gained since this repository was made "
+                "(the notes map as a wiki, a second copy, the agent's commit line, ...) as numbered questions. Put them to the owner in one message, recommendation first; "
+                "apply only the yeses (`setup-options --apply ID`) and record every answer (`setup-options --record ID on|declined|later`).")
     waiting = [r for r in _myco.review_paths(root, _myco.layout(root)) if r.startswith(_myco.layout(root)["notes"] + "/plans/")]
     if waiting:
         lay0 = _myco.layout(root)
