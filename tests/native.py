@@ -1186,7 +1186,8 @@ def main():
         bad = []
         for name, args in (("setup-options", []), ("doctor", []), ("resume", []), ("index", []), ("search", ["greenhouse"]), ("asof", ["2020-01-01"]),
                            ("notes-lint.py", []), ("build-notes-map.py", ["--out", os.path.join(tmp, "elsewhere-map")])):
-            rc, out = run(L(sp, name, T) + args, elsewhere)
+            cmd = [sys.executable, os.path.join(sp, *T.split("/"), name)] if name.endswith(".py") else L(sp, name, T)   # the lint and the map builder have no launcher
+            rc, out = run(cmd + args, elsewhere)
             if "not a Myco Notes repository" in out or "not inside a git" in out or rc not in (0, 1):
                 bad.append((name, rc, out[:120]))
         check("tools called by their full path from a folder outside the notes repository find their own repository", not bad, str(bad))
