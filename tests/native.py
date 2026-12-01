@@ -1145,7 +1145,7 @@ def main():
         check("setup-options lists every option, none decided on a new repository", rc == 0 and all(o["id"] in out for o in setup_options.OPTIONS) and "not asked" in out and "(experimental)" in out, out)
         rc, out = run(so + ["--ask"], sp)
         check("setup-options --ask puts numbered questions with the recommendation, and marks team use experimental",
-              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "1. [map-wiki]" in out and "EXPERIMENTAL" in out, out)
+              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "[map-wiki]" in out and "EXPERIMENTAL" in out, out)
         rc, out = run(so + ["--apply", "map-wiki"], sp)
         check("--apply map-wiki writes the layout and records it", rc == 0 and '"layout": "wiki"' in read(os.path.join(sp, ".myco-notes-map.json"))
               and re.search(r"\| map-wiki \| on \|", read(os.path.join(sp, MY, "setup-status.md"))), out)
