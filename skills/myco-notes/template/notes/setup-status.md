@@ -7,6 +7,7 @@ Written by `{{TOOLS_DIR}}/setup-options`; the owner's answers to the first run's
 
 | Option | Status | Date | Note |
 |---|---|---|---|
+| markdown |  |  |  |
 | map-wiki |  |  |  |
 | map-colours |  |  |  |
 | map-build |  |  |  |

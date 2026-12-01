@@ -29,6 +29,10 @@ STATUSES = ("on", "declined", "later")
 # Options: id, since (kit version that has it), title, the question (one line, plain words), the recommended answer, how to turn it on,
 # the conf keys it owns, and whether it is experimental. detect(root, conf, map_cfg) -> True/False/None (None: only the owner's answer counts).
 OPTIONS = [
+    dict(id="markdown", since="0.47.0", title="The 'markdown' Python package (fully formatted map pages)",
+         ask="The Python package 'markdown' is not installed. The map and the wiki still work, but each note is shown as plain text (its links still work); with the package the pages are fully formatted (headings, tables, lists). Install it for your user (python3 -m pip install --user markdown; it needs the network and changes nothing in the notes)?",
+         recommend="yes", enable="the agent runs python3 -m pip install --user markdown only on the owner's yes (never --break-system-packages: if pip refuses, use a virtual environment or pipx and say so); then --record markdown on",
+         keys=[], experimental=False),
     dict(id="map-wiki", since="0.43.0", title="Notes map as a wiki",
          ask="Show the notes map as a wiki (tree of groups, search across the text, what links here, recent changes) instead of the plain map? The network view (graph.html) comes with both.",
          recommend="yes", enable="setup-options --apply map-wiki", keys=[], experimental=False),
@@ -132,7 +136,19 @@ def load_map_cfg(root):
         return {}
 
 
+def markdown_installed():
+    """Whether the interpreter that runs the tools can import the 'markdown' package (the map uses it for formatted pages)."""
+    try:
+        import importlib
+        importlib.import_module("markdown")
+        return True
+    except Exception:
+        return False
+
+
 def detect(oid, root, conf, mcfg):
+    if oid == "markdown":
+        return markdown_installed()
     lay = _myco.layout(root, conf)
     if oid == "map-wiki":
         return mcfg.get("layout") == "wiki"

@@ -1145,7 +1145,7 @@ def main():
         check("setup-options lists every option, none decided on a new repository", rc == 0 and all(o["id"] in out for o in setup_options.OPTIONS) and "not asked" in out and "(experimental)" in out, out)
         rc, out = run(so + ["--ask"], sp)
         check("setup-options --ask puts numbered questions with the recommendation, and marks team use experimental",
-              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) and "1. [map-wiki]" in out and "EXPERIMENTAL" in out, out)
+              rc == 0 and out.count("recommended:") == len(setup_options.OPTIONS) - (1 if setup_options.markdown_installed() else 0) and "1. [map-wiki]" in out and "EXPERIMENTAL" in out, out)
         rc, out = run(so + ["--apply", "map-wiki"], sp)
         check("--apply map-wiki writes the layout and records it", rc == 0 and '"layout": "wiki"' in read(os.path.join(sp, ".myco-notes-map.json"))
               and re.search(r"\| map-wiki \| on \|", read(os.path.join(sp, MY, "setup-status.md"))), out)
@@ -1159,6 +1159,21 @@ def main():
         check("an unknown option or status is a usage error", run(so + ["--record", "nope", "on"], sp)[0] == 2 and run(so + ["--record", "mirror", "maybe"], sp)[0] == 2)
         rc, out = run(L(proj, "doctor", T), sp)
         check("doctor says how many setup options are still open", "setup option(s) not decided yet" in out, out)
+        _saved = sys.modules.get("markdown")
+        sys.modules["markdown"] = None   # importing it now fails, as on a machine without the package
+        try:
+            absent = not setup_options.markdown_installed()
+            os.makedirs(os.path.join(tmp, "nomd"), exist_ok=True)
+            st = dict((o["id"], s) for o, s in setup_options.states(sp))
+        finally:
+            if _saved is None:
+                sys.modules.pop("markdown", None)
+            else:
+                sys.modules["markdown"] = _saved
+        check("a missing markdown package is detected and the option is still to be asked (the owner decides)", absent and st["markdown"] in ("not asked", "later"), str(st))
+        check("the markdown option says what it gives and how to install it, and never suggests --break-system-packages as the way",
+              "plain text" in setup_options.by_id("markdown")["ask"] and "pip install --user markdown" in setup_options.by_id("markdown")["ask"]
+              and "never --break-system-packages" in setup_options.by_id("markdown")["enable"])
         tpl_conf = read(os.path.join(SKILL, "template", ".myco-notes.conf"))
         missing_keys = sorted(setup_options.conf_template_keys(tpl_conf) - setup_options.covered_keys() - {"MYCO_DIR", "NOTES_DIR"})
         check("every setting of the conf template is on the option list or in a group named there (a new setting cannot be forgotten)", not missing_keys, str(missing_keys))
