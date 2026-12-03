@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.47.3
+- **README:** a short section and one image for [MyCo-Panel](https://github.com/LuzianMe/myco-panel), a separate Claude Code add-on that shows beside the chat which notes a session reads and edits. The kit itself is unchanged and does not depend on it.
+
 ## 0.47.2
 - **The tools find their own notes repository.** In a test on a fresh project an agent ran `setup-options` by its full path from a folder outside the notes repository; the tool looked only in the current folder, refused ("not a Myco Notes repository") and the status updates did not apply until the agent re-ran it with the right root. Now `setup-options`, `doctor`, `resume`, `index`, `search`, `asof`, the lint and the map builder use the current folder when it is inside a notes repository, and otherwise the repository they sit in (`capture` and `notes-commit` already did). An explicit `--root` is taken as given; `doctor` and `setup-options` say what to do when they find no repository.
 - **`setup.md`** says where the tools run and that "not a Myco Notes repository" means the wrong folder, nothing changed, run it again, and check at the end that `setup-status.md` holds every answer.
