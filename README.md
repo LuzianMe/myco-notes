@@ -131,6 +131,12 @@ This map holds the text of your notes (for the search), unlike the graph, so kee
 - **For everyone:** nine themes checked for readable contrast, a screensaver, phone, keyboard and screen-reader use, reduced motion respected. Only titles, paths, counts and commit subjects go into the page, never a note's text.
 - **On a website:** `?embed=1` shows only the network on a transparent page, and `build-notes-map.py --public` writes a copy that holds only the labels you approve ([example](https://luzianme.github.io/myco-notes/embed.html), [how](skills/myco-notes/docs/REFERENCE.md#6-the-mycelium-view-on-a-website)).
 
+### Beside the chat: MyCo-Panel
+
+[MyCo-Panel](https://github.com/LuzianMe/myco-panel) is a separate add-on for Claude Code: a side panel that shows which notes a session reads and edits, why, and what needs a look. Shown here on invented example notes.
+
+<img src=".github/assets/myco-panel.png" width="420" alt="MyCo-Panel on invented example notes: the notes as a branching network, the note being edited, the notes read and the latest changes">
+
 ## From the cloud or a phone (experimental)
 Claude Code on the web or in the Claude app's Code tab works on a copy of your notes repository on GitHub, so you can type or dictate a thought from a phone and the agent saves it to the inbox. With `SOLO=1` in `.myco-notes.conf` it merges its own pull request once the check passes (teams keep `SOLO=0`), and each change also builds the map as a private download. Method section 19.
 
