@@ -133,9 +133,9 @@ This map holds the text of your notes (for the search), unlike the graph, so kee
 
 ### Beside the chat: MyCo-Panel
 
-[MyCo-Panel](https://github.com/LuzianMe/myco-panel) is a separate add-on for Claude Code: a side panel that shows which notes a session reads and edits, why, and what needs a look. Shown here on invented example notes.
+[MyCo-Panel](https://github.com/LuzianMe/myco-panel) is a separate add-on for Claude Code: a side panel that shows which notes a session reads and edits, why, and what needs a look. A small Claude crab walks the notes each turn used and takes on a little of each note's color. It works in the Claude desktop app and in the Claude Code CLI, where the map is drawn in terminal characters. Shown here on invented example notes.
 
-<img src=".github/assets/myco-panel.png" width="420" alt="MyCo-Panel on invented example notes: the notes as a branching network, the note being edited, the notes read and the latest changes">
+<img src=".github/assets/myco-panel.png" width="420" alt="MyCo-Panel in the desktop app on invented example notes: the notes as a branching network with the crab on the note being edited, the notes read and the latest changes"> <img src=".github/assets/myco-panel-terminal.png" width="300" alt="MyCo-Panel in a terminal: the same network in half-block pixels with a mini crab, and the notes of the turn listed in order">
 
 ## From the cloud or a phone (experimental)
 Claude Code on the web or in the Claude app's Code tab works on a copy of your notes repository on GitHub, so you can type or dictate a thought from a phone and the agent saves it to the inbox. With `SOLO=1` in `.myco-notes.conf` it merges its own pull request once the check passes (teams keep `SOLO=0`), and each change also builds the map as a private download. Method section 19.
