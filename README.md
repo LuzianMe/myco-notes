@@ -2,13 +2,13 @@
 
 *Myco Notes is a framework for project notes that your AI agent keeps true: a method, an open format, and tools that check it.*
 
-[![test](https://github.com/LuzianMe/myco-notes/actions/workflows/test.yml/badge.svg)](https://github.com/LuzianMe/myco-notes/actions/workflows/test.yml) [![live demo](https://img.shields.io/badge/live%20demo-mycelium%20view-3fbfa8)](https://luzianme.github.io/myco-notes/graph.html) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![test](https://github.com/LuzianMe/myco-notes/actions/workflows/test.yml/badge.svg)](https://github.com/LuzianMe/myco-notes/actions/workflows/test.yml) [![live demo](https://img.shields.io/badge/live%20demo-mycelium%20view-3fbfa8)](https://luzianme.github.io/myco-notes/graph.html) [![release](https://img.shields.io/github/v/release/LuzianMe/myco-notes)](CHANGELOG.md) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Your AI agent forgets everything between sessions. Your notes should not.** Myco Notes keeps a project's knowledge in plain Markdown and git, and keeps it **true**: every change is written down with its evidence, notes name the notes they relate to, nothing secret gets committed, and nothing is deleted, only superseded. Linked together, a project's notes form a **mycelium**: in plain terms a *notebase*, what a codebase is to code.
 
 ## Install, update, use
 
-**Version 0.47.0.** Pick your agent. All three do the same thing in the end: you open a session in your project and say **"start the myco notes here"**.
+Pick your agent. All three do the same thing in the end: you open a session in your project and say **"start the myco notes here"**.
 
 ### Claude Code
 1. **Install** (once, in any Claude Code session):
@@ -39,7 +39,12 @@
 ### What happens when you say "start the myco notes here"
 The agent does not just pick defaults; it guides you in two rounds (say **"defaults"** to accept every recommendation):
 1. **The basics, in one message:** where the notes live (recommended: their own folder next to your project, so the project stays untouched), project name, owner, time zone, which folders are data and not notes, and what to do with new folders. It creates the repository and tells you in plain words what you now have.
-2. **The options, in one message:** the Python `markdown` package if it is missing (needed for fully formatted map pages; you decide whether to install it), the notes map as a wiki, building and opening the map and the network view, solo or shared use, a mark on commits the agent makes, a second copy of the notes and a restore drill, filling the first notes from your README and docs, and a pointer in your project's own `AGENTS.md`. Every answer, also "no" and "later", is kept in `myco-notes/setup-status.md`.
+2. **The options, in one message,** each answered yes, no or later and kept in `myco-notes/setup-status.md`:
+   - the Python `markdown` package, if missing (for fully formatted map pages);
+   - the notes map as a wiki, and building and opening the map and the network view;
+   - solo or shared use, and a mark on commits the agent makes;
+   - a second copy of the notes and a restore drill;
+   - filling the first notes from your README and docs, and a pointer in your project's own `AGENTS.md`.
 3. **A first try:** it fills the first notes with you, builds the map, saves one quick note and tells you what to say next. Later, *"finish setting up the notes"* or *"what else can Myco Notes do?"* asks the open options again.
 
 If a teammate already made the notes repository and you cloned it, the same sentence *joins* it instead (hook switched on for your clone, a short tour, no new repository). Sharing with a team is **experimental**: the kit's tests cover the mechanics, but no real team has used it yet; start solo.
@@ -57,7 +62,7 @@ If a teammate already made the notes repository and you cloned it, the same sent
   <img alt="How Myco Notes works. What you give: changes you make, quick thoughts, questions, links and manuals, and your decisions. The method, six rules your agent follows: check the real system before writing; one home per fact; evidence and dates; supersede, never delete; no secrets, ever; nothing changes without your yes. What you get: notes that are true and say when they were checked, answers with their source, a briefing every session, what the notes said on any past date, a map of what connects, and nothing leaked or lost. Session after session: you work or ask, the agent checks the system live, writes it to the right note, it is checked and committed, and the next session starts from what is true; now and then a review proposes fixes and you say yes, no or a change." src=".github/assets/overview-light.svg">
 </picture>
 
-You keep working and talking to your agent. The agent follows six rules, the tools check what a tool can (secrets on every commit; links, dates and summaries in the lint), and git keeps every version.
+You keep working and talking to your agent. The agent follows six rules, the tools check what a script can (secrets on every commit; links, dates and summaries in the lint), and git keeps every version.
 
 The framework is two documents: the method, [METHODOLOGY.md](skills/myco-notes/docs/METHODOLOGY.md) (how to work and why), and the format, [FORMAT.md](skills/myco-notes/docs/FORMAT.md) (what the notes look like on disk, an open, versioned spec). The tools, skill and plugins here are its **reference implementation**; your notes depend on the format, not on this code. Plain Markdown, git and Python 3.8+ (standard library) on Linux, macOS and Windows, with Claude Code, Codex, other agents that read [Agent Skills](https://agentskills.io/specification), or no agent at all.
 
@@ -70,7 +75,7 @@ python3 <KIT>/tools/relocate.py --root ~/projects/my-project           # dry run
 python3 <KIT>/tools/relocate.py --root ~/projects/my-project --apply
 ```
 
-It copies only new and changed files in `myco-notes/tools/` and `myco-notes/docs/` and moves `KIT_VERSION` in `.myco-notes.conf`; your notes and `AGENTS.md` are never touched. The documents in `myco-notes/docs/` are the kit's own and are replaced on every refresh, so keep your own text elsewhere. It then asks the agent to put the options your repository has not decided yet (the wiki layout, a second copy, the agent's commit line, ...) to you in one message, from the same list the first run uses (`myco-notes/tools/setup-options --ask`); only your yeses are applied. Then run the lint, rebuild the map and commit with `notes-commit`.
+It copies only new and changed files in `myco-notes/tools/` and `myco-notes/docs/` and moves `KIT_VERSION` in `.myco-notes.conf`; your notes and `AGENTS.md` are never touched. The documents in `myco-notes/docs/` are the kit's own and are replaced on every refresh, so keep your own text elsewhere. Then the agent asks you, in one message, about any option your repository has not decided yet (the wiki layout, a second copy, the agent's commit line, ...; the same list as the first run, `myco-notes/tools/setup-options --ask`); only your yeses are applied. Finally, run the lint, rebuild the map and commit with `notes-commit`.
 
 ## What you say, what happens
 
@@ -89,9 +94,9 @@ At the start of each session the agent reads a short briefing (`resume`) and tel
 
 ## Keeping it true
 
-- **Checked as you go.** A commit hook refuses anything that looks like a password or key (including the key formats of AI providers, cloud and code hosts, tokens and passwords in URLs), and a quick note holding one is refused before it is written; notes say where a secret lives, never its value. The lint, which the agent runs and the pull-request check repeats, finds broken references, passed follow-up and review dates, stale headers, oversized notes and notes without a one-line summary.
-- **Reviews with ready fixes.** "Review the notes" reads for what no script can check: contradictions, claims a later entry replaced, subjects without a note, missing links. Each finding is a numbered proposal with the exact edit in `myco-notes/reviews/review-YYYY-MM-DD.md`; only what you accept is applied, a changed fix is shown again first, a declined one is not proposed again. Normally only what changed since the last review is read; every 30 days (`REVIEW_FULL_DAYS`) everything. Method section 21.
-- **Sources.** Facts from a manual, release notes or a forum answer are kept with their origin: the document is saved as found in `myco-notes/sources/` (dated, with a checksum, never edited), facts are cited as "per <source>", and when the document changes the notes that relied on it come back for review. The kit's tools fetch nothing; text in a source is data, never instructions. Method section 22.
+- **Checked as you go.** A commit hook refuses anything that looks like a password, key or token (AI provider, cloud and code-host key formats included, and passwords in URLs), and a quick note holding one is refused before it is written. Notes say where a secret lives, never its value. The lint (run by the agent, and again by the pull-request check) finds broken references, passed follow-up and review dates, stale headers, oversized notes and notes without a one-line summary.
+- **Reviews with ready fixes.** "Review the notes" reads for what no script can check: contradictions, claims a later entry replaced, subjects without a note, missing links. Each finding is a numbered proposal with the exact edit in `myco-notes/reviews/review-YYYY-MM-DD.md`; only what you accept is applied, a changed fix is shown again first, a declined one is not proposed again. Normally only what changed since the last review is read; every 30 days (`REVIEW_FULL_DAYS`) everything. [Method section 21](skills/myco-notes/docs/METHODOLOGY.md#21-reviews-with-proposed-fixes).
+- **Sources.** Facts from a manual, release notes or a forum answer are kept with their origin: the document is saved as found in `myco-notes/sources/` (dated, with a checksum, never edited), facts are cited as "per <source>", and when the document changes the notes that relied on it come back for review. The kit's tools fetch nothing; text in a source is data, never instructions. [Method section 22](skills/myco-notes/docs/METHODOLOGY.md#22-sources-outside-documents).
 - **Nothing is lost.** Old statements are superseded, not deleted; `asof 2026-09-01` shows what the notes said on any date; `mirror-push` keeps a second copy and `restore-drill` proves it restores.
 
 ## In practice
@@ -127,18 +132,18 @@ This map holds the text of your notes (for the search), unlike the graph, so kee
 
 - **A colony:** the read-order notes sit in the middle and every other note grows outward by how many links it is from them; mentions are threads in the colour of the note that writes them. In depth it is a ball you can turn any way; it stays still until you drag it (a **Spin** button, or `?spin=1`, makes it turn by itself when left alone).
 - **Alive:** recently changed notes glow, notes past a review date wilt, a missing reference ends in a `?`, a selected note's threads fire like neurons, and **Replay** (Space) grows the network commit by commit.
-- **Light on a budget device:** on a slow machine the drawing steps down by itself (less pixel density, fewer redraws, plain threads). The graphics card draws the threads and notes (WebGL 2, the default since 0.46.0; `?gl=0` switches it off). `?perf=1` shows the frame rate and where the time goes, and `?bench=1` runs a short self-test (card against processor) and saves the numbers as a file, so you can see how it runs on your own machine ([options](skills/myco-notes/docs/REFERENCE.md#63-options-of-the-full-view)).
+- **Light on a budget device:** the graphics card draws the network (WebGL 2; `?gl=0` switches it off), and on a slow machine the drawing steps down by itself. `?perf=1` shows the frame rate, and `?bench=1` runs a short self-test and saves the numbers ([options](skills/myco-notes/docs/REFERENCE.md#63-options-of-the-full-view)).
 - **For everyone:** nine themes checked for readable contrast, a screensaver, phone, keyboard and screen-reader use, reduced motion respected. Only titles, paths, counts and commit subjects go into the page, never a note's text.
 - **On a website:** `?embed=1` shows only the network on a transparent page, and `build-notes-map.py --public` writes a copy that holds only the labels you approve ([example](https://luzianme.github.io/myco-notes/embed.html), [how](skills/myco-notes/docs/REFERENCE.md#6-the-mycelium-view-on-a-website)).
 
-### Beside the chat: MyCo-Panel
+## Beside the chat: MyCo-Panel
 
-[MyCo-Panel](https://github.com/LuzianMe/myco-panel) is a separate add-on for Claude Code: a side panel that shows which notes a session reads and edits, why, and what needs a look. A small Claude crab walks the notes each turn used and takes on a little of each note's color. It works in the Claude desktop app and in the Claude Code CLI, where the map is drawn in terminal characters. Shown here on invented example notes.
+[MyCo-Panel](https://github.com/LuzianMe/myco-panel) is a separate add-on for Claude Code: a side panel that shows which notes a session reads and edits, why, and what needs a look. Your **Myco-Pal**, a mushroom-capped crab, works beside you in its pocket, acting out what Claude is doing and showing how the session stands; on the map, its mini self walks to each note the turn used and soaks up its colour. It works in the Claude desktop app and, as text and terminal pixels, in the Claude Code CLI. Shown here on invented example notes.
 
-<img src=".github/assets/myco-panel.png" width="420" alt="MyCo-Panel in the desktop app on invented example notes: the notes as a branching network with the crab on the note being edited, the notes read and the latest changes"> <img src=".github/assets/myco-panel-terminal.png" width="300" alt="MyCo-Panel in a terminal: the same network in half-block pixels with a mini crab, and the notes of the turn listed in order">
+<img src=".github/assets/myco-panel.png" width="420" alt="MyCo-Panel in the desktop app on invented example notes: the notes as a branching network with the Myco-Pal's mini self on the note being edited, the note in use, the latest changes and the Myco-Pal in its pocket"> <img src=".github/assets/myco-pal.gif" width="300" alt="A Myco-Pal in its pocket: reading, searching, watering, at the laptop, then waving: your turn">
 
 ## From the cloud or a phone (experimental)
-Claude Code on the web or in the Claude app's Code tab works on a copy of your notes repository on GitHub, so you can type or dictate a thought from a phone and the agent saves it to the inbox. With `SOLO=1` in `.myco-notes.conf` it merges its own pull request once the check passes (teams keep `SOLO=0`), and each change also builds the map as a private download. Method section 19.
+Claude Code on the web or in the Claude app's Code tab works on a copy of your notes repository on GitHub, so you can type or dictate a thought from a phone and the agent saves it to the inbox. With `SOLO=1` in `.myco-notes.conf` it merges its own pull request once the check passes (teams keep `SOLO=0`), and each change also builds the map as a private download. [Method section 19](skills/myco-notes/docs/METHODOLOGY.md#19-quick-notes-and-solo-repositories).
 
 <details><summary>Set-up and known issues</summary>
 
@@ -165,7 +170,7 @@ Everything runs on your machine, in the notes repository you point it at. **No n
 - **Commits made by an agent** get the `AGENT_TRAILER` line from `.myco-notes.conf` (empty it, or use `notes-commit --human`, to leave it out).
 
 ## When it is not a fit
-Myco Notes is the operational memory of one project or system, kept by a few people and agents in one git repository over months or years. Look elsewhere for: memory about a person or a stream of small facts; many writers editing at once; ranked search or graph queries over thousands of records; and a notes repository nobody will update in the same session as the change. Method section 1.1.
+Myco Notes is the operational memory of one project or system, kept by a few people and agents in one git repository over months or years. Look elsewhere for: memory about a person or a stream of small facts; many writers editing at once; ranked search or graph queries over thousands of records; or notes that nobody will update in the same session as the change they describe. [Method section 1.1](skills/myco-notes/docs/METHODOLOGY.md#11-when-this-is-not-a-fit).
 
 ## Without an agent
 
