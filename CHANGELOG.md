@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.47.4
+- **README:** the MyCo-Panel section shows the panel as it is now (1.1.2), with a GIF of the Myco-Pal in its pocket, and describes the Myco-Pal and its mini self on the map. A release badge replaces the version line that went stale; the first run's options are a list; a few long sentences are shorter; method sections are links. The kit itself is unchanged.
+
 ## 0.47.3
 - **README:** a short section and one image for [MyCo-Panel](https://github.com/LuzianMe/myco-panel), a separate Claude Code add-on that shows beside the chat which notes a session reads and edits. The kit itself is unchanged and does not depend on it.
 
